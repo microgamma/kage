@@ -3748,7 +3748,7 @@ dependencies = [
 
 [[package]]
 name = "kage-bot"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "alloy-signer",
  "alloy-signer-local",
@@ -3765,7 +3765,7 @@ dependencies = [
 
 [[package]]
 name = "kage-chain"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "alloy",
  "anyhow",
@@ -3775,7 +3775,7 @@ dependencies = [
 
 [[package]]
 name = "kage-core"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "alloy-primitives",
  "alloy-signer",
@@ -3798,7 +3798,7 @@ dependencies = [
 
 [[package]]
 name = "kage-peer"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "alloy",
  "alloy-signer",
@@ -3823,7 +3823,7 @@ dependencies = [
 
 [[package]]
 name = "kage-relay"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "alloy",
  "alloy-signer",
@@ -3848,7 +3848,7 @@ dependencies = [
 
 [[package]]
 name = "kage-tui"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "alloy-signer",
  "alloy-signer-local",
@@ -3871,7 +3871,7 @@ dependencies = [
 
 [[package]]
 name = "kage-web"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "alloy-primitives",
  "anyhow",
