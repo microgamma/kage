@@ -8,14 +8,12 @@ import { peerIdFromString } from '@libp2p/peer-id';
 import { ping } from '@libp2p/ping';
 import { webRTC } from '@libp2p/webrtc';
 import { webSockets } from '@libp2p/websockets';
-import { Injectable } from '@microphi/di';
 import { multiaddr, type Multiaddr } from '@multiformats/multiaddr';
 import { createLibp2p } from 'libp2p';
-import { defer, from, map, Observable, shareReplay } from 'rxjs';
-import init, { Device, newMessageId, verifyAck } from '../../wasm/kage';
-import wasmUrl from '../../wasm/kage_bg.wasm?url';
+import { from, map, Observable } from 'rxjs';
+import init, { Device, newMessageId, verifyAck } from '../wasm/kage.js';
 import { Engine } from './engine';
-import { DeviceInfo, EngineEvent, Via } from './events';
+import { DeviceInfo, EngineEvent, OpenOptions, SendOptions, Via } from './events';
 
 /** Peer ↔ peer: one sealed letter per request. */
 const DIRECT = '/kage/direct/0.2.0';
@@ -49,7 +47,7 @@ interface Outbound {
   id: string;
   to: string;
   body: Body;
-  /** Only this device: receipts. */
+  /** Only this device: receipts, or an answer to the device that asked. */
   only?: string;
 }
 
@@ -167,13 +165,22 @@ class Session {
     this.links = relays.map((addr) => {
       const id = addr.getComponents().findLast((c) => c.name === 'p2p')?.value;
       if (!id) throw new Error(`relay address without /p2p/<id>: ${addr}`);
-      return { addr, id: peerIdFromString(id), reserved: false, fetching: false };
+      return {
+        addr,
+        id: peerIdFromString(id),
+        reserved: false,
+        fetching: false,
+      };
     });
   }
 
   async start(): Promise<void> {
     const handlers = { runOnLimitedConnection: true };
-    await this.node.handle(DIRECT, (stream, connection) => this.onDirect(stream, connection), handlers);
+    await this.node.handle(
+      DIRECT,
+      (stream, connection) => this.onDirect(stream, connection),
+      handlers,
+    );
     await this.node.handle(PUSH, (stream) => this.onPush(stream), handlers);
     this.node.addEventListener('self:peer:update', () => this.onAddresses());
     this.node.addEventListener('peer:disconnect', ({ detail }) => {
@@ -200,7 +207,11 @@ class Session {
     // A message to someone else is also copied to this wallet's other
     // devices. (To our own address the fan-out already reaches them.)
     if ('text' in out.body && out.to.toLowerCase() !== this.me.toLowerCase()) {
-      const copy: Outbound = { id: out.id, to: this.me, body: { copy: { to: out.to, text: out.body.text } } };
+      const copy: Outbound = {
+        id: out.id,
+        to: this.me,
+        body: { copy: { to: out.to, text: out.body.text } },
+      };
       void this.lookup(relay, copy);
     }
     void this.lookup(relay, out);
@@ -227,7 +238,8 @@ class Session {
   }
 
   private scheduleRedial(link: Link): void {
-    if (!this.stopped && !link.redial) link.redial = setTimeout(() => this.dial(link), REDIAL_AFTER);
+    if (!this.stopped && !link.redial)
+      link.redial = setTimeout(() => this.dial(link), REDIAL_AFTER);
   }
 
   /** A relay is gone: stop using it until it is back. Offline only once
@@ -265,8 +277,14 @@ class Session {
   }
 
   private async request(relay: PeerId, request: unknown): Promise<RelayResponse> {
-    const stream = await this.node.dialProtocol(relay, RELAY, { signal: AbortSignal.timeout(REQUEST_TIMEOUT) });
-    return within(REQUEST_TIMEOUT, stream, writeJson(stream, request).then(() => readJson<RelayResponse>(stream)));
+    const stream = await this.node.dialProtocol(relay, RELAY, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+    });
+    return within(
+      REQUEST_TIMEOUT,
+      stream,
+      writeJson(stream, request).then(() => readJson<RelayResponse>(stream)),
+    );
   }
 
   /** Where this device receives, published to every relay it is reserved
@@ -307,12 +325,21 @@ class Session {
     try {
       const response = await this.request(relay, { Lookup: out.to });
       if (typeof response !== 'object' || !('Records' in response)) {
-        throw new Error('Error' in (response as object) ? (response as { Error: string }).Error : 'no records');
+        throw new Error(
+          'Error' in (response as object) ? (response as { Error: string }).Error : 'no records',
+        );
       }
       this.deliver(out, response.Records);
     } catch (error) {
       if (isSilent(out)) return;
-      this.emit({ type: 'undeliverable', id: out.id, to: out.to, device: '', reason: String(error), at: now() });
+      this.emit({
+        type: 'undeliverable',
+        id: out.id,
+        to: out.to,
+        device: '',
+        reason: String(error),
+        at: now(),
+      });
     }
   }
 
@@ -361,7 +388,9 @@ class Session {
     // WebRTC blind fails on a peer without it (the TUI), and the circuit it
     // opened for signalling is then closed under the fallback's stream.
     const identified = this.identified(peer);
-    const circuit = await this.node.dial(through(''), { signal: AbortSignal.timeout(REQUEST_TIMEOUT) });
+    const circuit = await this.node.dial(through(''), {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+    });
     if ((await identified).includes(WEBRTC_SIGNALLING)) {
       try {
         return await this.node.dialProtocol(through('/webrtc'), DIRECT, {
@@ -403,18 +432,30 @@ class Session {
     let reason = 'unreachable, and none of our relays is up';
     for (const link of this.links.filter((l) => l.reserved)) {
       try {
-        const response = await this.request(link.id, { Deposit: { to: sealed.device, envelope: sealed.envelope } });
+        const response = await this.request(link.id, {
+          Deposit: { to: sealed.device, envelope: sealed.envelope },
+        });
         if (response === 'Ok') {
           if (!isSilent(out)) this.sent(out, sealed.device, 'mailbox');
           return;
         }
-        reason = typeof response === 'object' && 'Error' in response ? response.Error : 'unexpected answer';
+        reason =
+          typeof response === 'object' && 'Error' in response
+            ? response.Error
+            : 'unexpected answer';
       } catch (error) {
         reason = String(error);
       }
     }
     if (!isSilent(out)) {
-      this.emit({ type: 'undeliverable', id: out.id, to: out.to, device: sealed.device, reason, at: now() });
+      this.emit({
+        type: 'undeliverable',
+        id: out.id,
+        to: out.to,
+        device: sealed.device,
+        reason,
+        at: now(),
+      });
     }
   }
 
@@ -427,7 +468,11 @@ class Session {
   /** A letter straight from its sender, who must be who Noise authenticated. */
   private async onDirect(stream: Stream, connection: Connection): Promise<void> {
     try {
-      const request = await within(REQUEST_TIMEOUT, stream, readJson<{ envelope: unknown }>(stream));
+      const request = await within(
+        REQUEST_TIMEOUT,
+        stream,
+        readJson<{ envelope: unknown }>(stream),
+      );
       const opened: Opened = JSON.parse(this.device.open(JSON.stringify(request.envelope)));
       if (opened.device !== connection.remotePeer.toString()) {
         throw new Error(`letter signed by ${opened.device}, sent by ${connection.remotePeer}`);
@@ -474,33 +519,88 @@ class Session {
     const { from, device, id, sentAt, body } = letter;
     if ('text' in body) {
       if (via === 'mailbox') this.send(receipt(from, device, id, 'delivered'));
-      this.emit({ type: 'received', id, from, device, text: body.text, sentAt, receivedAt: now(), via });
+      this.emit({
+        type: 'received',
+        id,
+        from,
+        device,
+        text: body.text,
+        sentAt,
+        receivedAt: now(),
+        via,
+      });
     } else if ('receipt' in body) {
-      this.emit({ type: 'receipt', id: body.receipt.of, from, device, kind: body.receipt.kind, at: now() });
+      this.emit({
+        type: 'receipt',
+        id: body.receipt.of,
+        from,
+        device,
+        kind: body.receipt.kind,
+        at: now(),
+      });
     } else {
       const { to, text } = body.copy;
-      this.emit({ type: 'sentElsewhere', id, to, device, text, sentAt, receivedAt: now() });
+      this.emit({
+        type: 'sentElsewhere',
+        id,
+        to,
+        device,
+        text,
+        sentAt,
+        receivedAt: now(),
+      });
     }
   }
 }
 
 function receipt(to: string, device: string, of: string, kind: 'delivered' | 'read'): Outbound {
-  return { id: newMessageId(), to, body: { receipt: { of, kind } }, only: device };
+  return {
+    id: newMessageId(),
+    to,
+    body: { receipt: { of, kind } },
+    only: device,
+  };
 }
 
-/** The engine: the protocol core loaded once (Vite names the file by its
- * hash), the network started on demand. */
-@Injectable()
+export interface Libp2pEngineOptions {
+  /**
+   * Where the protocol core's `.wasm` is: a URL, a fetch `Response` or a
+   * compiled module. By default the copy next to this package, which Vite
+   * (or any bundler that understands `new URL(…, import.meta.url)`) emits as
+   * an asset.
+   */
+  wasm?: string | URL | Response | WebAssembly.Module;
+}
+
+/** The core, instantiated once per page however many engines it runs. */
+let core: Promise<unknown> | undefined;
+
+function loadCore(wasm: Libp2pEngineOptions['wasm']): Promise<unknown> {
+  return (core ??= init({
+    module_or_path: wasm ?? new URL('../wasm/kage_bg.wasm', import.meta.url),
+  }));
+}
+
+/**
+ * The engine: one device, the network started on demand. A page may run
+ * several, each with its own profile or an ephemeral device.
+ */
 export class Libp2pEngine extends Engine {
-  private readonly ready$ = defer(() => from(init({ module_or_path: wasmUrl }))).pipe(shareReplay(1));
   private device?: Device;
   private session?: Session;
 
-  open(profile: string): Observable<DeviceInfo> {
-    return this.ready$.pipe(
+  constructor(private readonly options: Libp2pEngineOptions = {}) {
+    super();
+  }
+
+  open(profile: string, options: OpenOptions = {}): Observable<DeviceInfo> {
+    return from(loadCore(this.options.wasm)).pipe(
       map(() => {
-        this.device ??= new Device(profile);
-        return { peerId: this.device.peerId, address: this.device.address ?? null };
+        this.device ??= options.ephemeral ? Device.ephemeral() : new Device(profile);
+        return {
+          peerId: this.device.peerId,
+          address: this.device.address ?? null,
+        };
       }),
     );
   }
@@ -536,7 +636,13 @@ export class Libp2pEngine extends Engine {
           connectionGater: { denyDialMultiaddr: () => false },
           services: { identify: identify(), ping: ping() },
         });
-        session = new Session(node, device, me, relays.map((r) => multiaddr(r)), (e) => subscriber.next(e));
+        session = new Session(
+          node,
+          device,
+          me,
+          relays.map((r) => multiaddr(r)),
+          (e) => subscriber.next(e),
+        );
         if (closed) return void node.stop();
         this.session = session;
         await session.start();
@@ -550,9 +656,9 @@ export class Libp2pEngine extends Engine {
     });
   }
 
-  send(to: string, text: string): string {
+  send(to: string, text: string, options: SendOptions = {}): string {
     const id = newMessageId();
-    this.running().send({ id, to, body: { text } });
+    this.running().send({ id, to, body: { text }, only: options.device });
     return id;
   }
 

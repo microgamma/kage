@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { DeviceInfo, EngineEvent } from '../engine/events';
+import type { DeviceInfo, EngineEvent } from '../engine';
 import { Contact, Conversation, Notice, Prompt } from './state';
 
 export interface Booted {

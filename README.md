@@ -107,8 +107,8 @@ WebRTC, signalled through the relay. Linking takes one click with an injected
 wallet, or a pasted signature from any other.
 
 ```sh
-scripts/build-wasm.sh             # the protocol core, into web/src/wasm (needs wasm-pack)
-cd web && npm ci && npm start     # http://localhost:4200
+scripts/build-wasm.sh             # the protocol core, into packages/engine/wasm (needs wasm-pack)
+npm ci && npm start -w web          # http://localhost:4200
 ```
 
 It reads relays from the registry. To use a local one, pass the WebSocket

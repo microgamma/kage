@@ -1,0 +1,6 @@
+{
+  "name": "kage",
+  "private": true,
+  "workspaces": ["packages/engine", "web"],
+  "packageManager": "npm@11.20.0"
+}

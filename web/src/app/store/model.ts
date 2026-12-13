@@ -1,4 +1,4 @@
-import { EngineEvent } from '../engine/events';
+import type { EngineEvent } from '../engine';
 import { AppState, Contact, Conversation, Delivery, Message } from './state';
 
 /** Addresses compare case-insensitively; state keys are lower-case. */

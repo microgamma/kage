@@ -13,7 +13,9 @@
 
 #![cfg(target_arch = "wasm32")]
 
+use std::collections::HashMap;
 use std::str::FromStr;
+use std::sync::{Arc, Mutex};
 
 use alloy_primitives::Bytes;
 use anyhow::{Context, Result, anyhow, ensure};
@@ -32,15 +34,21 @@ fn init() {
     console_error_panic_hook::set_once();
 }
 
-/// One profile's slice of `localStorage`.
+/// Where one device keeps its keys: its profile's slice of `localStorage`,
+/// or, for an ephemeral device, memory that goes with the page.
 #[derive(Clone)]
-struct Storage {
-    prefix: String,
+enum Storage {
+    Local { prefix: String },
+    Memory(Arc<Mutex<HashMap<String, String>>>),
 }
 
 impl Storage {
     fn new(profile: &str) -> Self {
-        Self { prefix: format!("kage/{profile}/") }
+        Self::Local { prefix: format!("kage/{profile}/") }
+    }
+
+    fn memory() -> Self {
+        Self::Memory(Arc::default())
     }
 
     fn local() -> Result<web_sys::Storage> {
@@ -50,19 +58,40 @@ impl Storage {
     }
 
     fn get(&self, name: &str) -> Result<Option<String>> {
-        Self::local()?.get_item(&format!("{}{name}", self.prefix)).map_err(js_error)
+        match self {
+            Self::Local { prefix } => {
+                Self::local()?.get_item(&format!("{prefix}{name}")).map_err(js_error)
+            }
+            Self::Memory(map) => Ok(map.lock().map_err(poisoned)?.get(name).cloned()),
+        }
     }
 
     fn set(&self, name: &str, value: &str) -> Result<()> {
-        Self::local()?.set_item(&format!("{}{name}", self.prefix), value).map_err(js_error)
+        match self {
+            Self::Local { prefix } => {
+                Self::local()?.set_item(&format!("{prefix}{name}"), value).map_err(js_error)
+            }
+            Self::Memory(map) => {
+                map.lock().map_err(poisoned)?.insert(name.into(), value.into());
+                Ok(())
+            }
+        }
     }
 
     fn remove(&self, name: &str) -> Result<()> {
-        Self::local()?.remove_item(&format!("{}{name}", self.prefix)).map_err(js_error)
+        match self {
+            Self::Local { prefix } => {
+                Self::local()?.remove_item(&format!("{prefix}{name}")).map_err(js_error)
+            }
+            Self::Memory(map) => {
+                map.lock().map_err(poisoned)?.remove(name);
+                Ok(())
+            }
+        }
     }
 }
 
-/// The ratchet state in `localStorage`. Encrypted by the ratchet itself.
+/// The ratchet state, wherever the device keeps it. Encrypted by the ratchet itself.
 struct LocalRatchet(Storage);
 
 impl RatchetStore for LocalRatchet {
@@ -73,6 +102,10 @@ impl RatchetStore for LocalRatchet {
     fn write(&self, state: &str) -> Result<()> {
         self.0.set("ratchet.json", state)
     }
+}
+
+fn poisoned<T>(_: std::sync::PoisonError<T>) -> anyhow::Error {
+    anyhow!("the in-memory store was poisoned by a panic")
 }
 
 fn js_error(value: JsValue) -> anyhow::Error {
@@ -109,11 +142,16 @@ impl Device {
     /// Opens profile `profile`, making its keys on first use.
     #[wasm_bindgen(constructor)]
     pub fn new(profile: &str) -> Result<Device, JsError> {
-        Self::open_profile(profile).map_err(to_js)
+        Self::open_in(Storage::new(profile)).map_err(to_js)
     }
 
-    fn open_profile(profile: &str) -> Result<Device> {
-        let storage = Storage::new(profile);
+    /// A device that lives only as long as the page: fresh keys, kept in
+    /// memory, never written to `localStorage`.
+    pub fn ephemeral() -> Result<Device, JsError> {
+        Self::open_in(Storage::memory()).map_err(to_js)
+    }
+
+    fn open_in(storage: Storage) -> Result<Device> {
         let keypair = match storage.get("device.key")? {
             Some(hex) => Keypair::from_protobuf_encoding(&hex::decode(hex)?)
                 .context("device.key is not a libp2p keypair")?,

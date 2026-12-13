@@ -14,9 +14,10 @@ TypeScript strict, built with Vite. The UI is `@microphi/flux` web components
   Never pass `x$` (or `x$.field`) from a template event: dispatch an action and
   let the store read its own state (see `answer`, `copy('link')`).
 - Plain fields for purely local UI state (a text field's draft).
-- The engine is `Engine`: `Libp2pEngine` runs js-libp2p (WebSockets to
+- The engine is `Engine` from `@kage/engine` (`packages/engine`, made an
+  injection token in `src/app/engine.ts`): `Libp2pEngine` runs js-libp2p (WebSockets to
   relays, WebRTC between browsers) around the protocol core, `kage-core` in
-  WebAssembly (`src/wasm`, built by `scripts/build-wasm.sh`): everything that
+  WebAssembly (`packages/engine/wasm`, built by `scripts/build-wasm.sh`): everything that
   signs, seals or opens. Tests provide a fake through `TestBed.configure`.
 
 ## Components

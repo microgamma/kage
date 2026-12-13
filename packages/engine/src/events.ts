@@ -14,9 +14,23 @@ export type EngineEvent =
       receivedAt: number;
       via: Via;
     }
-  | { type: 'sent'; id: string; to: string; device: string; via: Via; at: number }
+  | {
+      type: 'sent';
+      id: string;
+      to: string;
+      device: string;
+      via: Via;
+      at: number;
+    }
   | { type: 'noDevices'; id: string; to: string; at: number }
-  | { type: 'undeliverable'; id: string; to: string; device: string; reason: string; at: number }
+  | {
+      type: 'undeliverable';
+      id: string;
+      to: string;
+      device: string;
+      reason: string;
+      at: number;
+    }
   | {
       type: 'receipt';
       id: string;
@@ -34,6 +48,18 @@ export type EngineEvent =
       sentAt: number;
       receivedAt: number;
     };
+
+export interface OpenOptions {
+  /** Fresh keys kept in memory only: nothing is read from or written to
+   * `localStorage`, and the device is gone with the page. */
+  ephemeral?: boolean;
+}
+
+export interface SendOptions {
+  /** Only this device of the recipient (its peer id), e.g. to answer the
+   * device a request came from. */
+  device?: string;
+}
 
 /** This browser as a device. */
 export interface DeviceInfo {
