@@ -12,17 +12,17 @@ import { Injectable } from '@microphi/di';
 import { multiaddr, type Multiaddr } from '@multiformats/multiaddr';
 import { createLibp2p } from 'libp2p';
 import { defer, from, map, Observable, shareReplay } from 'rxjs';
-import init, { Device, newMessageId, verifyAck } from '../../wasm/outis';
-import wasmUrl from '../../wasm/outis_bg.wasm?url';
+import init, { Device, newMessageId, verifyAck } from '../../wasm/kage';
+import wasmUrl from '../../wasm/kage_bg.wasm?url';
 import { Engine } from './engine';
 import { DeviceInfo, EngineEvent, Via } from './events';
 
 /** Peer ↔ peer: one sealed letter per request. */
-const DIRECT = '/outis/direct/0.2.0';
+const DIRECT = '/kage/direct/0.2.0';
 /** Peer → relay: directory and mailbox. */
-const RELAY = '/outis/relay/0.3.0';
+const RELAY = '/kage/relay/0.3.0';
 /** Relay → peer: mail held while this device was away. */
-const PUSH = '/outis/push/0.1.0';
+const PUSH = '/kage/push/0.1.0';
 
 /** Wait before redialling a relay that dropped or refused us. */
 const REDIAL_AFTER = 2_000;

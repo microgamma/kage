@@ -7,7 +7,7 @@ test('two browsers link their wallets and talk through a relay over WebRTC', asy
 
   // Onboarding, then online: the header shows the linked address.
   for (const p of [alice, bob]) {
-    await expect(p.page.getByRole('heading', { name: /outis/ })).toBeVisible();
+    await expect(p.page.getByRole('heading', { name: /kage/ })).toBeVisible();
     await linkAndConnect(p.page);
     await expect(p.page.getByRole('button', { name: p.address })).toBeVisible();
   }

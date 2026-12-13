@@ -7,8 +7,8 @@ import { base58 } from './base58';
 const PAGE = 100n;
 const MOST_RELAYS = 3;
 
-/** The parts of the Outis contract the web app reads. */
-export const OUTIS_ABI = [
+/** The parts of the Kage contract the web app reads. */
+export const KAGE_ABI = [
   {
     type: 'function',
     name: 'relayCount',
@@ -48,17 +48,21 @@ export interface Listed {
 
 /** `/tls/ws` (`/tls/sni/<host>/ws`) or the older `/wss`. */
 const SECURE_WS = /\/(tls(\/sni\/[^/]+)?\/ws|wss)$/;
+/** Any WebSocket, plain `/ws` too. */
+const ANY_WS = /\/(tls(\/sni\/[^/]+)?\/ws|wss|ws)$/;
 
 /**
  * The relays a browser can dial, from the registry: each active relay's
- * secure WebSocket addresses (all an https page may open), ending in its id.
+ * WebSocket addresses, ending in its id. An https page may only open secure
+ * ones; an http page (the local stack) any.
  */
-export function browserAddrs(listed: readonly Listed[]): string[] {
+export function browserAddrs(listed: readonly Listed[], secure = true): string[] {
+  const dialable = secure ? SECURE_WS : ANY_WS;
   return listed
     .filter((r) => r.active)
     .flatMap((r) => {
       const id = base58(hexToBytes(r.peerId));
-      return r.addrs.filter((a) => SECURE_WS.test(a)).map((a) => `${a}/p2p/${id}`);
+      return r.addrs.filter((a) => dialable.test(a)).map((a) => `${a}/p2p/${id}`);
     })
     .slice(0, MOST_RELAYS);
 }
@@ -69,17 +73,18 @@ export class Registry {
 
   /** Up to three relay addresses a browser can dial. */
   relays(): Observable<string[]> {
-    return defer(() => from(this.read())).pipe(map(browserAddrs));
+    const secure = globalThis.location?.protocol !== 'http:';
+    return defer(() => from(this.read())).pipe(map((listed) => browserAddrs(listed, secure)));
   }
 
   private async read(): Promise<Listed[]> {
     const address = environment.contract;
-    const count = await this.client.readContract({ address, abi: OUTIS_ABI, functionName: 'relayCount' });
+    const count = await this.client.readContract({ address, abi: KAGE_ABI, functionName: 'relayCount' });
     const listed: Listed[] = [];
     for (let offset = 0n; offset < count; offset += PAGE) {
       const [, rs] = await this.client.readContract({
         address,
-        abi: OUTIS_ABI,
+        abi: KAGE_ABI,
         functionName: 'page',
         args: [offset, PAGE],
       });

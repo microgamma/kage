@@ -1,7 +1,7 @@
 #!/bin/sh
 # Downloads OpenTUI's prebuilt native library into vendor/opentui-native.
 # The `opentui` crate links it but does not build it; the version must match
-# the crate's (see crates/outis-tui/Cargo.toml). Idempotent.
+# the crate's (see crates/kage-tui/Cargo.toml). Idempotent.
 set -eu
 
 VERSION="${OPENTUI_VERSION:-0.9.13}"

@@ -3747,6 +3747,147 @@ dependencies = [
 ]
 
 [[package]]
+name = "kage-bot"
+version = "0.8.0"
+dependencies = [
+ "alloy-signer",
+ "alloy-signer-local",
+ "anyhow",
+ "clap",
+ "kage-core",
+ "kage-peer",
+ "libp2p",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "x25519-dalek 2.0.1",
+]
+
+[[package]]
+name = "kage-chain"
+version = "0.8.0"
+dependencies = [
+ "alloy",
+ "anyhow",
+ "libp2p",
+ "tokio",
+]
+
+[[package]]
+name = "kage-core"
+version = "0.8.0"
+dependencies = [
+ "alloy-primitives",
+ "alloy-signer",
+ "alloy-signer-local",
+ "anyhow",
+ "chacha20poly1305 0.10.1",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
+ "getrandom 0.4.3",
+ "hkdf 0.12.4",
+ "libp2p",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "vodozemac",
+ "web-time",
+ "x25519-dalek 2.0.1",
+]
+
+[[package]]
+name = "kage-peer"
+version = "0.8.0"
+dependencies = [
+ "alloy",
+ "alloy-signer",
+ "alloy-signer-local",
+ "anyhow",
+ "clap",
+ "futures",
+ "kage-chain",
+ "kage-core",
+ "kage-relay",
+ "libp2p",
+ "serde",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "wasm-bindgen-futures",
+ "wasmtimer",
+ "web-time",
+ "x25519-dalek 2.0.1",
+]
+
+[[package]]
+name = "kage-relay"
+version = "0.8.0"
+dependencies = [
+ "alloy",
+ "alloy-signer",
+ "alloy-signer-local",
+ "anyhow",
+ "clap",
+ "futures",
+ "kage-chain",
+ "kage-core",
+ "libp2p",
+ "libp2p-webrtc",
+ "negentropy",
+ "rand 0.10.4",
+ "rustls",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "kage-tui"
+version = "0.8.0"
+dependencies = [
+ "alloy-signer",
+ "alloy-signer-local",
+ "anyhow",
+ "chrono",
+ "clap",
+ "kage-chain",
+ "kage-core",
+ "kage-peer",
+ "libp2p",
+ "opentui",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "x25519-dalek 2.0.1",
+]
+
+[[package]]
+name = "kage-web"
+version = "0.8.0"
+dependencies = [
+ "alloy-primitives",
+ "anyhow",
+ "console_error_panic_hook",
+ "hex",
+ "kage-core",
+ "libp2p",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-test",
+ "web-sys",
+ "x25519-dalek 2.0.1",
+]
+
+[[package]]
 name = "keccak"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4818,147 +4959,6 @@ name = "opentui-sys"
 version = "0.9.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4fd61de661af3aa1b546e666101fcbfa034b564b2a18d9f1af2aaf5de1ed74ed"
-
-[[package]]
-name = "outis-bot"
-version = "0.8.0"
-dependencies = [
- "alloy-signer",
- "alloy-signer-local",
- "anyhow",
- "clap",
- "libp2p",
- "outis-core",
- "outis-peer",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "x25519-dalek 2.0.1",
-]
-
-[[package]]
-name = "outis-chain"
-version = "0.8.0"
-dependencies = [
- "alloy",
- "anyhow",
- "libp2p",
- "tokio",
-]
-
-[[package]]
-name = "outis-core"
-version = "0.8.0"
-dependencies = [
- "alloy-primitives",
- "alloy-signer",
- "alloy-signer-local",
- "anyhow",
- "chacha20poly1305 0.10.1",
- "getrandom 0.2.17",
- "getrandom 0.3.4",
- "getrandom 0.4.3",
- "hkdf 0.12.4",
- "libp2p",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "vodozemac",
- "web-time",
- "x25519-dalek 2.0.1",
-]
-
-[[package]]
-name = "outis-peer"
-version = "0.8.0"
-dependencies = [
- "alloy",
- "alloy-signer",
- "alloy-signer-local",
- "anyhow",
- "clap",
- "futures",
- "libp2p",
- "outis-chain",
- "outis-core",
- "outis-relay",
- "serde",
- "tempfile",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "wasm-bindgen-futures",
- "wasmtimer",
- "web-time",
- "x25519-dalek 2.0.1",
-]
-
-[[package]]
-name = "outis-relay"
-version = "0.8.0"
-dependencies = [
- "alloy",
- "alloy-signer",
- "alloy-signer-local",
- "anyhow",
- "clap",
- "futures",
- "libp2p",
- "libp2p-webrtc",
- "negentropy",
- "outis-chain",
- "outis-core",
- "rand 0.10.4",
- "rustls",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "outis-tui"
-version = "0.8.0"
-dependencies = [
- "alloy-signer",
- "alloy-signer-local",
- "anyhow",
- "chrono",
- "clap",
- "libp2p",
- "opentui",
- "outis-chain",
- "outis-core",
- "outis-peer",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "x25519-dalek 2.0.1",
-]
-
-[[package]]
-name = "outis-web"
-version = "0.8.0"
-dependencies = [
- "alloy-primitives",
- "anyhow",
- "console_error_panic_hook",
- "hex",
- "libp2p",
- "outis-core",
- "serde",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-test",
- "web-sys",
- "x25519-dalek 2.0.1",
-]
 
 [[package]]
 name = "p256"

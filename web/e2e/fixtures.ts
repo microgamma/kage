@@ -20,13 +20,13 @@ export function relayAddr(): string {
 export async function person(browser: Browser, key: `0x${string}`): Promise<{ page: Page; address: string }> {
   const account = privateKeyToAccount(key);
   const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
-  await context.exposeBinding('__outisSign', (_source, message: string) => account.signMessage({ message }));
+  await context.exposeBinding('__kageSign', (_source, message: string) => account.signMessage({ message }));
   await context.addInitScript((address: string) => {
     (window as unknown as { ethereum: unknown }).ethereum = {
       request: async ({ method, params }: { method: string; params?: unknown[] }) => {
         if (method === 'eth_requestAccounts') return [address];
         if (method === 'personal_sign') {
-          return (window as unknown as { __outisSign(m: string): Promise<string> }).__outisSign(
+          return (window as unknown as { __kageSign(m: string): Promise<string> }).__kageSign(
             params![0] as string,
           );
         }

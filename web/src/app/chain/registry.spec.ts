@@ -29,4 +29,19 @@ describe('registry', () => {
     expect(addrs[0]).toMatch(/^\/dns4\/relay1\.example\.org\/tcp\/443\/tls\/ws\/p2p\/12D3KooW/);
     expect(addrs[1]).toMatch(/^\/dns4\/relay1\.example\.org\/tcp\/443\/wss\/p2p\/12D3KooW/);
   });
+
+  it('lets an http page dial plain WebSockets too', () => {
+    const addrs = browserAddrs(
+      [
+        {
+          peerId: PEER,
+          active: true,
+          addrs: ['/ip4/1.2.3.4/tcp/4001', '/dns4/relay.dev.localhost/tcp/8104/ws'],
+        },
+      ],
+      false,
+    );
+    expect(addrs).toHaveLength(1);
+    expect(addrs[0]).toMatch(/^\/dns4\/relay\.dev\.localhost\/tcp\/8104\/ws\/p2p\/12D3KooW/);
+  });
 });

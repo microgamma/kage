@@ -1,24 +1,24 @@
-# The public relay, as it runs on a host: /opt/outis/compose.yaml, next to
-# /opt/outis/.env (see deploy/setup.sh). The deploy command loads a new image
-# and sets OUTIS_TAG; nothing else changes between releases.
+# The public relay, as it runs on a host: /opt/kage/compose.yaml, next to
+# /opt/kage/.env (see deploy/setup.sh). The deploy command loads a new image
+# and sets KAGE_TAG; nothing else changes between releases.
 services:
   relay:
-    image: outis-relay:${OUTIS_TAG:?set by outis-deploy}
+    image: kage-relay:${KAGE_TAG:?set by kage-deploy}
     # Host networking: the relay listens on fixed TCP and UDP ports (QUIC,
     # WebRTC), and WebRTC must see the host's real addresses.
     network_mode: host
     restart: unless-stopped
-    user: "${OUTIS_UID:?}:${OUTIS_GID:?}"
+    user: "${KAGE_UID:?}:${KAGE_GID:?}"
     volumes:
-      - /var/lib/outis:/data
+      - /var/lib/kage:/data
     environment:
-      OUTIS_CHAIN_RPC: ${OUTIS_CHAIN_RPC:-}
-      OUTIS_CONTRACT: ${OUTIS_CONTRACT:-}
-      OUTIS_PRICE: ${OUTIS_PRICE:-0}
+      KAGE_CHAIN_RPC: ${KAGE_CHAIN_RPC:-}
+      KAGE_CONTRACT: ${KAGE_CONTRACT:-}
+      KAGE_PRICE: ${KAGE_PRICE:-0}
       # Let's Encrypt's, copied here by deploy/certbot-deploy-hook: browsers
       # only dial secure WebSockets.
-      OUTIS_TLS_CERT: /data/tls/fullchain.pem
-      OUTIS_TLS_KEY: /data/tls/privkey.pem
+      KAGE_TLS_CERT: /data/tls/fullchain.pem
+      KAGE_TLS_KEY: /data/tls/privkey.pem
     command:
       - --key-file=/data/relay.key
       - --data-dir=/data/data
@@ -38,4 +38,4 @@ services:
     logging:
       driver: journald
       options:
-        tag: outis-relay
+        tag: kage-relay

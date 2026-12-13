@@ -1,6 +1,6 @@
 import { Component, css, html, OnDestroy, OnViewInit, ViewChild } from '@microphi/flux';
 
-const GLYPHS = 'ΟὖτιςΝοβδψ0123456789ABCDEF░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬';
+const GLYPHS = '影カゲｦｱｳｴｵｶｷｸｹｺｻｼｽ0123456789ABCDEF░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬';
 
 /**
  * Falling glyphs behind the onboarding screen: hex, box drawing and the

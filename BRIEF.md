@@ -1,6 +1,6 @@
-# Outis — design brief
+# Kage — design brief
 
-Οὖτις, "Nobody": the name Odysseus gave the Cyclops so he could not be named or
+影, "shadow": something that can't be named or
 traced. A peer-to-peer messenger with no accounts. (The seed-phrase idea below
 was superseded by per-device wallet delegation — see the decisions.)
 
@@ -205,28 +205,28 @@ on microgamma's existing transport.
   lives on in a wallet-signed record alongside their device keys. A sender
   resolves "where does 0xABC receive?" instead of searching the network.
 
-### Built so far (`/opt/dev/outis`, Cargo workspace)
+### Built so far (`/opt/dev/kage`, Cargo workspace)
 
-- `outis-core` — per-device ed25519 (libp2p) + X25519 (encryption) keys;
+- `kage-core` — per-device ed25519 (libp2p) + X25519 (encryption) keys;
   wallet `Delegation` (EIP-191) covering PeerId *and* encryption key;
   `InboxRecord` (delegation + relay list, device-signed, self-authenticating);
   `seal`/`open` (ephemeral X25519 → HKDF-SHA256 → ChaCha20-Poly1305); signed
   `Letter` addressed to one device; wire types.
-- `outis-relay` — circuit relay v2, AutoNAT v2, identify/ping, TCP + QUIC, plus
-  `/outis/relay/0.1.0`: Publish / Lookup(address) / Deposit / Fetch / Ack.
+- `kage-relay` — circuit relay v2, AutoNAT v2, identify/ping, TCP + QUIC, plus
+  `/kage/relay/0.1.0`: Publish / Lookup(address) / Deposit / Fetch / Ack.
   File store (`records/`, `mailbox/<peer>/`), survives restarts; deposits only
   for devices with a record here; 1000-envelope cap per device.
-- `outis-peer` — `delegate`, `whoami`, `run --relay`. Sends by **wallet
-  address**: lookup → seal per device → direct (`/outis/direct/0.1.0`, circuit
+- `kage-peer` — `delegate`, `whoami`, `run --relay`. Sends by **wallet
+  address**: lookup → seal per device → direct (`/kage/direct/0.1.0`, circuit
   then DCUtR) → on failure, deposit in the device's mailbox. Fetches on
   connect and every 30 s; one fetch in flight at a time.
-- Relay and peer are libraries (`outis_relay::spawn`, `outis_peer::spawn` →
+- Relay and peer are libraries (`kage_relay::spawn`, `kage_peer::spawn` →
   `Handle` with `send` / `next_event`); the binaries are thin CLIs. The TUI
   embeds the peer the same way.
-- Tests (`cargo test --workspace`): 18 unit in `outis-core` (delegation, seal,
+- Tests (`cargo test --workspace`): 18 unit in `kage-core` (delegation, seal,
   record, letter), 8 unit on the relay store (newest-record rule, owner-only
   fetch, ack path traversal, cap, restart persistence), 7 end-to-end in
-  `outis-peer/tests/e2e.rs` running a real relay and peers over loopback:
+  `kage-peer/tests/e2e.rs` running a real relay and peers over loopback:
   direct delivery, offline → mailbox → exactly once on return, relay holds
   only ciphertext, mail survives a relay restart, every device of an address
   receives, unknown address, mismatched delegation refused. The exactly-once
@@ -234,7 +234,7 @@ on microgamma's existing transport.
 
 ### Federated relays
 
-- `/outis/federation/0.3.0`: on connect a relay reconciles with the other by
+- `/kage/federation/0.3.0`: on connect a relay reconciles with the other by
   negentropy (crate `negentropy`, MIT; NIP-77's protocol) over
   (issued_at, SHA-256 of record JSON); it pushes what only it has and `Get`s
   what only the other has. `Records` are pushed as they change. Relay
@@ -256,12 +256,12 @@ on microgamma's existing transport.
   as it is, `SessionConfig::version_1`. Each device keeps an Olm account in
   `ratchet.json` next to its keys, pickles encrypted with a key derived from
   the device's X25519 secret, written aside and renamed after every change.
-- The inbox record (`outis/inbox-record/v1`) carries the Olm identity key and
+- The inbox record (`kage/inbox-record/v1`) carries the Olm identity key and
   a prekey (Olm's fallback key, rotated weekly; the previous one keeps
   working one more week). No one-time keys: nothing hands them out uniquely.
 - The Olm message goes inside the existing anonymous seal with the sending
   PeerId, because Olm's prekey framing names the sender's identity key in
-  the clear. The signed letter (`outis/letter/v1`) names the sender's ratchet
+  the clear. The signed letter (`kage/letter/v1`) names the sender's ratchet
   key; a session is kept only after the letter checks out, so a forged
   message cannot plant or replace sessions.
 - Up to 4 sessions per remote device (both sides writing first), the one
@@ -274,8 +274,8 @@ on microgamma's existing transport.
 ### Local network (stack-up: Docker + Traefik)
 
 - `stack.yml` + `docker/compose.yaml`; `/up` serves the relay at
-  `/dns4/relay.<slug>.outis.localhost/tcp/8104/ws` (slug = worktree dir,
-  `outis` for the main checkout). Port 8104 because microgamma owns 80.
+  `/dns4/relay.<slug>.kage.localhost/tcp/8104/ws` (slug = worktree dir,
+  `kage` for the main checkout). Port 8104 because microgamma owns 80.
 - Relay speaks WebSocket (the only libp2p transport an HTTP proxy routes by
   host, and what the PWA will need). The peer maps `*.localhost` to loopback
   itself (RFC 6761) because hickory, libp2p's resolver, sends it upstream;
@@ -284,7 +284,7 @@ on microgamma's existing transport.
 - The peer accepts a relay address without `/p2p/<id>` and learns the id on
   connect; it redials a lost relay every 2 s and re-publishes on return
   (`Event::Offline` / `Event::Reachable`).
-- `outis-bot` ("Bob"): echo bot at `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`
+- `kage-bot` ("Bob"): echo bot at `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`
   (anvil key #0, dev only — the bot signs its own delegation, which a real
   client never does). Verified: host peer → Traefik → relay → Bob → echo back.
 
@@ -323,7 +323,7 @@ on microgamma's existing transport.
 
 - **Next after the first public relay: the Sonic contract** (relay registry and
   credit).
-- Optional Tor transport (`--tor`) in `outis-peer` and `outis-relay`, with
+- Optional Tor transport (`--tor`) in `kage-peer` and `kage-relay`, with
   relays reachable as `.onion`. To analyse: arti's libp2p transport is
   experimental, and over Tor there is no QUIC and no hole punching, so it is
   always relayed, with higher latency.

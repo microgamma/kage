@@ -33,7 +33,7 @@ import { AppStore } from './store/app.store';
     <o-onboarding fx-if="phase$ === 'link'"></o-onboarding>
     <o-chat fx-if="phase$ === 'chat'" [zone]="zone"></o-chat>
     <main fx-if="phase$ === 'broken'" class="broken o-panel">
-      <span class="o-title">outis</span>
+      <span class="o-title">kage</span>
       <p class="o-error">✗ {{ error$ }}</p>
       <p class="o-muted">Reload to try again.</p>
     </main>

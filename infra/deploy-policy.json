@@ -14,7 +14,7 @@
         "cloudformation:GetTemplateSummary"
       ],
       "Resource": [
-        "arn:aws:cloudformation:*:*:stack/outis-web/*",
+        "arn:aws:cloudformation:*:*:stack/kage-web/*",
         "arn:aws:cloudformation:*:aws:transform/*"
       ]
     },
