@@ -5,7 +5,7 @@ import { AppStore } from '../../store/app.store';
 const COMPOSER: [string, string][] = [
   ['enter', 'send'],
   ['alt+↑↓', 'chats'],
-  ['ctrl+n', 'new'],
+  ['alt+n', 'new'],
   ['alt+i', 'info'],
   ['tab', 'list'],
   ['f1', 'help'],

@@ -27,7 +27,7 @@ import style from './contacts.scss?inline';
         </ul>
         <p fx-else class="empty">
           no contacts yet<br />
-          <span class="o-key">ctrl+n</span> <span class="o-muted">to add one</span>
+          <span class="o-key">alt+n</span> <span class="o-muted">to add one</span>
         </p>
       </div>
     </section>
