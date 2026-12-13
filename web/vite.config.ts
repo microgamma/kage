@@ -49,11 +49,22 @@ export default defineConfig(({ command }) => ({
       injectRegister: 'script',
       registerType: 'autoUpdate',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,wasm,svg,png,ico,webmanifest}'],
+        // Not the page itself: a cached page keeps the headers it was cached
+        // with, CSP included, until its content changes. Pages come from the
+        // network while online, from the last copy offline.
+        globPatterns: ['**/*.{js,css,wasm,svg,png,ico,webmanifest}'],
         // The retired Angular worker (public/ngsw-worker.js) is not part of the app.
         globIgnores: ['ngsw-worker.js'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-        navigateFallback: 'index.html',
+        // vite-plugin-pwa's default would serve a precached index.html.
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'pages', networkTimeoutSeconds: 5 },
+          },
+        ],
         // Take over at once, also from the Angular build's worker.
         skipWaiting: true,
         clientsClaim: true,
