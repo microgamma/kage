@@ -73,7 +73,7 @@ not when, not how many per person.
 
 ## Try it
 
-Every [release](https://github.com/microgamma/outis/releases) carries
+Every [release](https://github.com/microgamma/kage/releases) carries
 `kage` (the TUI), `kage-relay` and `kage-peer` for Linux x64, Linux arm64
 and macOS arm64, each a single binary. To build from source you need Rust
 1.96+.
@@ -96,7 +96,7 @@ profile with `--profile <name>` to talk to yourself.
 
 ### In the browser
 
-`web/` is the same thing as a PWA, live at https://outis.microgamma.io and
+`web/` is the same thing as a PWA, live at https://kage.microgamma.io and
 published on AWS (S3 behind CloudFront, `infra/web.yml`) with each release:
 the networking is js-libp2p, everything that signs, seals or opens is the
 TUI's own Rust compiled to WebAssembly, and the screen is the TUI's, keys
