@@ -170,7 +170,8 @@ services:
       KAGE_PORT: ${KAGE_PORT:-8104}
       VITE_CHAIN_RPC: http://chain.${SLUG}.kage.localhost:${KAGE_PORT:-8104}
       VITE_CONTRACT: "0x5FbDB2315678afecb367f032d93F642f64180aa3"
-    command: [sh, -c, "npm install --no-audit --no-fund && npx vite --host 0.0.0.0"]
+    # Installs from the lockfile only when node_modules is missing: never rewrites it.
+    command: [sh, -c, "[ -d node_modules ] || npm ci --no-audit --no-fund; exec npx vite --host 0.0.0.0"]
     networks:
       stack:
         aliases: ["${SLUG}-web"]
