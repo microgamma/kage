@@ -3,6 +3,16 @@
 All notable changes to this project are documented here, generated from
 [Conventional Commits](https://conventionalcommits.org) by git-cliff.
 
+## [0.10.0](https://github.com/microgamma/kage/compare/v0.9.1...v0.10.0) (2026-12-13)
+
+### 🚀 Features
+
+- **engine:** @kage/engine, the browser engine as a package ([678133a](https://github.com/microgamma/kage/commit/678133a4e1e113188fca7424079f914ba926be4f))
+
+### 🐛 Fixes
+
+- **web:** Load the page from the network while online ([0a493d2](https://github.com/microgamma/kage/commit/0a493d232b76b983334d85f45fbb34c61482e939))
+
 ## [0.9.1](https://github.com/microgamma/kage/compare/v0.9.0...v0.9.1) (2026-12-13)
 
 ### 🐛 Fixes
