@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, generated from
 [Conventional Commits](https://conventionalcommits.org) by git-cliff.
 
+## [0.9.1](https://github.com/microgamma/kage/compare/v0.9.0...v0.9.1) (2026-12-13)
+
+### 🐛 Fixes
+
+- **web:** Show alt+n for a new conversation ([ba09010](https://github.com/microgamma/kage/commit/ba09010372331aaaab7926900cb17df1e0316617))
+- **web:** Let the page open WebSockets to relays ([834af31](https://github.com/microgamma/kage/commit/834af31ab2c06c7625d51826e2137a29322610d2))
+
 ## [0.9.0](https://github.com/microgamma/kage/compare/v0.8.0...v0.9.0) (2026-12-13)
 
 ### ♻️ Refactoring
