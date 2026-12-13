@@ -133,6 +133,48 @@ services:
       stack:
         aliases: ["${SLUG}-bob"]
 
+  # The protocol core for the browser, into web/src/wasm, then exits.
+  # wasm-pack is installed once into the shared CARGO_HOME.
+  wasm:
+    <<: *rust
+    restart: "no"
+    environment:
+      <<: *rust-env
+      # wasm-pack downloads wasm-bindgen into its cache; keep it with the rest.
+      WASM_PACK_CACHE: /app/target/docker/wasm-pack
+      HOME: /tmp
+      PATH: /app/target/docker/cargo/bin:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/bin
+    command:
+      - sh
+      - -c
+      - >-
+        rustup target add wasm32-unknown-unknown &&
+        { command -v wasm-pack >/dev/null || cargo install wasm-pack --locked; } &&
+        scripts/build-wasm.sh
+
+  # The PWA, Vite in dev mode at ${SLUG}.kage.localhost, reading the relay
+  # registry from the local chain. The relays list plain ws addresses, which
+  # an http page may dial.
+  web:
+    image: node:24-bookworm
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    depends_on:
+      wasm: { condition: service_completed_successfully }
+      contract: { condition: service_completed_successfully }
+    working_dir: /app/web
+    volumes:
+      - ..:/app
+    environment:
+      HOME: /tmp
+      KAGE_PORT: ${KAGE_PORT:-8104}
+      VITE_CHAIN_RPC: http://chain.${SLUG}.kage.localhost:${KAGE_PORT:-8104}
+      VITE_CONTRACT: "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+    command: [sh, -c, "npm install --no-audit --no-fund && npx vite --host 0.0.0.0"]
+    networks:
+      stack:
+        aliases: ["${SLUG}-web"]
+
 networks:
   stack:
     name: kage-dev

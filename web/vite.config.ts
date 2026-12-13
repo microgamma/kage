@@ -3,6 +3,10 @@ import type { Plugin } from 'postcss';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
+// The config runs in Node; the app's tsconfig has no Node types.
+const env =
+  (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+
 // shared.scss pulls in every @microphi/styles utility; keep only the ones the
 // templates name. The o- roles are also set from strings the scan can miss.
 const purge = purgeCSSPlugin({
@@ -22,7 +26,13 @@ export default defineConfig(({ command }) => ({
   // Dev keeps every utility, so a new class works without a restart.
   css: { postcss: { plugins: command === 'build' ? [purgeShared] : [] } },
   // The port the README and the relay's printed link use.
-  server: { port: 4200 },
+  server: {
+    port: 4200,
+    // The local stack serves the dev server through Traefik at
+    // <slug>.kage.localhost:<KAGE_PORT>; hot reload connects back there.
+    allowedHosts: ['.localhost'],
+    hmr: env['KAGE_PORT'] ? { clientPort: Number(env['KAGE_PORT']) } : undefined,
+  },
   build: {
     // js-libp2p and viem make one large chunk; the protocol core is its own .wasm.
     chunkSizeWarningLimit: 1000,

@@ -135,6 +135,9 @@ cast send --rpc-url http://chain.<worktree>.kage.localhost:8104 \
   0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f --value 0.1ether --private-key <your key>
 ```
 
+The web app runs there too, at `<worktree>.kage.localhost:8104`: Vite in dev
+mode, reading the relays from the local chain.
+
 Point the TUI at it with
 `--relay /dns4/relay.<worktree>.kage.localhost/tcp/8104/ws` (repeatable), or
 `KAGE_RELAY` with a comma-separated list. Without either it uses the public
