@@ -1,0 +1,30 @@
+{
+  "name": "@kage/engine",
+  "version": "0.1.0",
+  "description": "kage in the browser: js-libp2p around the protocol core in WebAssembly",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./kage_bg.wasm": "./wasm/kage_bg.wasm"
+  },
+  "files": ["src", "wasm"],
+  "dependencies": {
+    "@libp2p/circuit-relay-v2": "^4.2.20",
+    "@libp2p/crypto": "^5.2.1",
+    "@libp2p/identify": "^4.1.21",
+    "@libp2p/interface": "^3.4.0",
+    "@libp2p/noise": "^17.0.12",
+    "@libp2p/peer-id": "^6.0.19",
+    "@libp2p/ping": "^3.1.20",
+    "@libp2p/webrtc": "^8.0.1",
+    "@libp2p/websockets": "^10.1.29",
+    "@libp2p/yamux": "^8.0.12",
+    "@multiformats/multiaddr": "^13.0.3",
+    "libp2p": "^3.5.6"
+  },
+  "peerDependencies": {
+    "rxjs": "^7.8.0"
+  }
+}

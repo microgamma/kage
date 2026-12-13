@@ -90,8 +90,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: package-lock.json
+      # One install for the workspace: web and packages/engine.
       - run: npm ci
+        working-directory: .
       # RUSTFLAGS from the environment would replace .cargo/config.toml's, and
       # with them the cfg that points getrandom at the Web Crypto API.
       - name: Engine (WebAssembly)

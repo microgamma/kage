@@ -1,4 +1,4 @@
-import { DeviceInfo } from '../engine/events';
+import type { DeviceInfo } from '../engine';
 
 /**
  * What became of a message. Ours: sending → mailbox (their relay holds it) →

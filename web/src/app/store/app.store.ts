@@ -16,8 +16,8 @@ import {
   timer,
 } from 'rxjs';
 import { Registry } from '../chain/registry';
-import { Engine } from '../engine/engine';
-import { EngineEvent } from '../engine/events';
+import { Engine } from '../engine';
+import type { EngineEvent } from '../engine';
 import { History, recentFirst } from '../storage/history';
 import { Wallet } from '../wallet/wallet';
 import { AppActions, Booted, Sent } from './actions';

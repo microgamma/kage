@@ -3,3 +3,6 @@
 /relay-data
 /vendor
 /.playwright-mcp
+
+# npm workspaces: web and packages/engine
+/node_modules
