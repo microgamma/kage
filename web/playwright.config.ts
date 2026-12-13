@@ -2,9 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Real end to end: the app with the real engine, two browsers, a real relay
- * (`target/debug/outis-relay`, started by `e2e/relay.ts`) over WebSocket, and
- * a Rust peer (`target/debug/outis-bot`). Build the protocol core
- * (`scripts/build-wasm.sh`), then `cargo build -p outis-relay -p outis-bot`.
+ * (`target/debug/kage-relay`, started by `e2e/relay.ts`) over WebSocket, and
+ * a Rust peer (`target/debug/kage-bot`). Build the protocol core
+ * (`scripts/build-wasm.sh`), then `cargo build -p kage-relay -p kage-bot`.
  */
 export default defineConfig({
   testDir: 'e2e',

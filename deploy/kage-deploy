@@ -1,0 +1,46 @@
+#!/bin/sh
+# Runs a new relay image on this host. It is the forced command of the CI
+# deploy key, so the key can do nothing else: the tag comes in as
+# SSH_ORIGINAL_COMMAND and the image, `docker save | gzip`, on stdin; `arch`
+# answers the machine's architecture, so CI knows which image to send.
+#
+# The host holds no GitHub or registry credential: CI, which can read the
+# private repository, builds the image from the release and streams it here.
+# The flip side: whoever holds the deploy key can run an image of their
+# choice as the kage user, so the key lives only in the repository's
+# deploy environment.
+set -eu
+
+tag=${SSH_ORIGINAL_COMMAND:-${1:-}}
+case "$tag" in
+  # CI asks first, to send the image built for this machine.
+  arch) uname -m; exit 0 ;;
+  v[0-9]*.[0-9]*.[0-9]*) ;;
+  *) echo "usage: kage-deploy vX.Y.Z < image.tar.gz" >&2; exit 2 ;;
+esac
+
+dir=/opt/kage
+gunzip | sudo docker load -q
+sudo docker image inspect "kage-relay:$tag" >/dev/null 2>&1 || {
+  echo "the image on stdin is not kage-relay:$tag" >&2
+  exit 1
+}
+
+sudo sed -i "s/^KAGE_TAG=.*/KAGE_TAG=$tag/" "$dir/.env"
+# Hosts set up before the container: retire the systemd relay first, it holds
+# the same ports.
+if systemctl is-enabled --quiet kage-relay 2>/dev/null; then
+  sudo systemctl disable --now kage-relay
+fi
+sudo docker compose -f "$dir/compose.yaml" --env-file "$dir/.env" up -d --remove-orphans
+sleep 5
+state=$(sudo docker compose -f "$dir/compose.yaml" --env-file "$dir/.env" ps --format '{{.State}}' relay)
+[ "$state" = running ] || {
+  sudo docker compose -f "$dir/compose.yaml" --env-file "$dir/.env" logs --tail 30 relay >&2
+  exit 1
+}
+
+# Keep the three newest images to roll back to; drop the rest.
+sudo docker image ls kage-relay --format '{{.CreatedAt}}\t{{.Repository}}:{{.Tag}}' \
+  | sort -r | tail -n +4 | cut -f2 | xargs -r sudo docker image rm -f >/dev/null
+echo "kage-relay $tag running on $(hostname)"

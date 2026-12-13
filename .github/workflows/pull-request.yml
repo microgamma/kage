@@ -67,7 +67,7 @@ jobs:
       - run: forge fmt --check
       - run: forge test
       - name: Exported ABI is current
-        run: ../scripts/export-contract.sh && git diff --exit-code ../crates/outis-chain/abi
+        run: ../scripts/export-contract.sh && git diff --exit-code ../crates/kage-chain/abi
 
   # The PWA: the engine compiled to WebAssembly, the flux app's unit tests,
   # and two browsers talking through a real relay over WebRTC.
@@ -103,7 +103,7 @@ jobs:
       - name: Build
         run: npm run build
       - name: Relay and bot (a Rust peer) for the end-to-end tests
-        run: cargo build -p outis-relay -p outis-bot --locked
+        run: cargo build -p kage-relay -p kage-bot --locked
         env:
           RUSTFLAGS: -D warnings
       - run: npx playwright install --with-deps chromium

@@ -23,11 +23,11 @@ import shared from './styles/shared.scss?url';
   declarations: [App, Chat, Onboarding, Header, Contacts, Conversation, Prompt, Footer, Help, Rain],
   providers: [AppStore, Registry, History, Wallet, { provide: Engine, useClass: Libp2pEngine }],
 })
-class Outis {}
+class Kage {}
 
 registerPipes();
 registerGlobalStyles(shared);
-bootstrap(Outis);
+bootstrap(Kage);
 
 // Mounted after bootstrap, so the providers exist when the root asks for them.
 document.body.prepend(document.createElement('o-root'));

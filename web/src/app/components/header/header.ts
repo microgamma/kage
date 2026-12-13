@@ -4,12 +4,12 @@ import { map } from 'rxjs';
 import { AppStore } from '../../store/app.store';
 import style from './header.scss?inline';
 
-/** `outis 0x… ctrl+y copies it` · connection and relays on the right. */
+/** `kage 0x… ctrl+y copies it` · connection and relays on the right. */
 @Component({
   selector: 'o-header',
   style,
   template: html`
-    <span class="logo">outis</span>
+    <span class="logo">kage</span>
     <button type="button" class="me" (click)="copy()" title="copy your address">{{ address$ }}</button>
     <span class="o-muted hint"><span class="o-key">ctrl+y</span> copies it</span>
     <span class="grow"></span>

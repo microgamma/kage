@@ -117,13 +117,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Build
-        run: cargo build --release --locked -p outis-tui -p outis-relay -p outis-peer
+        run: cargo build --release --locked -p kage-tui -p kage-relay -p kage-peer
 
       - name: Package
         run: |
-          name="outis-$TAG-${{ matrix.platform }}"
+          name="kage-$TAG-${{ matrix.platform }}"
           mkdir "$name"
-          cp target/release/outis target/release/outis-relay target/release/outis-peer \
+          cp target/release/kage target/release/kage-relay target/release/kage-peer \
             README.md LICENSE "$name/"
           tar czf "$name.tar.gz" "$name"
           shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
@@ -131,13 +131,13 @@ jobs:
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" outis-"$TAG"-${{ matrix.platform }}.tar.gz* --clobber
+        run: gh release upload "$TAG" kage-"$TAG"-${{ matrix.platform }}.tar.gz* --clobber
 
   # Puts the release on the public relays as a container. CI can read the
   # private repository, so it fetches the release's Linux binaries (x64 and
   # arm64), wraps each in deploy/relay.Dockerfile and streams each host the
   # image for its architecture over SSH; the hosts hold no GitHub or registry
-  # credential. On a host the deploy key can only run deploy/outis-deploy:
+  # credential. On a host the deploy key can only run deploy/kage-deploy:
   # say its architecture, or load the image and restart.
   # DEPLOY_HOSTS is a repository variable, space-separated user@host.
   Deploy:
@@ -160,14 +160,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for arch in x64 arm64; do
-            name="outis-$TAG-linux-$arch"
+            name="kage-$TAG-linux-$arch"
             platform=linux/$([ "$arch" = x64 ] && echo amd64 || echo arm64)
             gh release download "$TAG" --pattern "$name.tar.gz*"
             sha256sum -c "$name.tar.gz.sha256"
             tar xzf "$name.tar.gz"
-            docker build --platform "$platform" -f deploy/relay.Dockerfile -t "outis-relay:$TAG" "$name"
-            docker run --rm --platform "$platform" "outis-relay:$TAG" --help >/dev/null
-            docker save "outis-relay:$TAG" | gzip > "image-$arch.tar.gz"
+            docker build --platform "$platform" -f deploy/relay.Dockerfile -t "kage-relay:$TAG" "$name"
+            docker run --rm --platform "$platform" "kage-relay:$TAG" --help >/dev/null
+            docker save "kage-relay:$TAG" | gzip > "image-$arch.tar.gz"
           done
       - name: Deploy
         env:
@@ -193,7 +193,7 @@ jobs:
   # keeps the stack current, then uploads the release's build. After the
   # relays, so a new page never ships before relays it can dial.
   # Needs secrets AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (the
-  # outis-web-deploy IAM user, see infra/README.md) and variable AWS_REGION.
+  # kage-web-deploy IAM user, see infra/README.md) and variable AWS_REGION.
   Web:
     needs: [Version, Deploy]
     if: ${{ !cancelled() && needs.Version.outputs.tag != '' && needs.Deploy.result != 'failure' && vars.AWS_REGION != '' }}
@@ -233,8 +233,8 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
       - name: Stack
         run: |
-          aws cloudformation deploy --stack-name outis-web --template-file infra/web.yml \
+          aws cloudformation deploy --stack-name kage-web --template-file infra/web.yml \
             --no-fail-on-empty-changeset \
             --parameter-overrides DomainName="${{ vars.WEB_DOMAIN }}" CertificateArn="${{ vars.WEB_CERTIFICATE_ARN }}"
       - name: Upload
-        run: scripts/publish-web.sh outis-web web/dist
+        run: scripts/publish-web.sh kage-web web/dist

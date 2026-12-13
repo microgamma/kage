@@ -3,7 +3,7 @@ import { appendFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-export const RELAY_FILE = join(tmpdir(), 'outis-e2e-relay.txt');
+export const RELAY_FILE = join(tmpdir(), 'kage-e2e-relay.txt');
 
 /**
  * Starts a relay on loopback with a WebSocket listener and writes the
@@ -11,8 +11,8 @@ export const RELAY_FILE = join(tmpdir(), 'outis-e2e-relay.txt');
  * is http, where a browser may open one. Returns the teardown.
  */
 export default async function startRelay(): Promise<() => void> {
-  const binary = resolve(import.meta.dirname, '../../target/debug/outis-relay');
-  const data = mkdtempSync(join(tmpdir(), 'outis-e2e-'));
+  const binary = resolve(import.meta.dirname, '../../target/debug/kage-relay');
+  const data = mkdtempSync(join(tmpdir(), 'kage-e2e-'));
   const relay = spawn(
     binary,
     [
@@ -27,7 +27,7 @@ export default async function startRelay(): Promise<() => void> {
     let out = '';
     relay.stdout.on('data', (chunk: Buffer) => {
       out += chunk.toString();
-      appendFileSync(join(tmpdir(), 'outis-e2e-relay.log'), chunk);
+      appendFileSync(join(tmpdir(), 'kage-e2e-relay.log'), chunk);
       // Logs share stdout: the address is a line of its own.
       const line = out.split('\n').find((l) => l.startsWith('/') && l.includes('/ws/p2p/'));
       if (line) done(line.trim());

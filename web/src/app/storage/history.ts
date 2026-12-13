@@ -3,7 +3,7 @@ import { Conversation } from '../store/state';
 
 /**
  * Contacts and messages, per profile, in `localStorage` next to the device's
- * keys (`outis/<profile>/history.json`). Plain text, as on disk for the TUI.
+ * keys (`kage/<profile>/history.json`). Plain text, as on disk for the TUI.
  */
 @Injectable()
 export class History {
@@ -21,7 +21,7 @@ export class History {
   }
 
   private name(profile: string): string {
-    return `outis/${profile}/history.json`;
+    return `kage/${profile}/history.json`;
   }
 }
 

@@ -17,7 +17,7 @@ import style from './onboarding.scss?inline';
     <main class="o-panel focused card">
       <span class="o-title">Link this device</span>
 
-      <h1><span class="logo">outis</span> <span class="o-muted">Οὖτις · nobody</span></h1>
+      <h1><span class="logo">kage</span> <span class="o-muted">影 · shadow</span></h1>
       <p>
         Your identity is a wallet you already hold. It signs one statement, once: <em>this device acts for
         my address</em>. It never signs messages and never sees them.

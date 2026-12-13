@@ -11,12 +11,12 @@ const BOT_ADDRESS = '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65';
 
 let bot: ChildProcess | undefined;
 
-/** The TUI's engine (`target/debug/outis-bot`, rust-libp2p): it echoes
+/** The TUI's engine (`target/debug/kage-bot`, rust-libp2p): it echoes
  * every message back and reads it at once. Online once it says so. */
 async function startBot(): Promise<void> {
-  const binary = resolve(import.meta.dirname, '../../target/debug/outis-bot');
+  const binary = resolve(import.meta.dirname, '../../target/debug/kage-bot');
   bot = spawn(binary, ['--relay', relayAddr(), '--wallet-key', BOT_KEY], {
-    env: { ...process.env, XDG_DATA_HOME: mkdtempSync(join(tmpdir(), 'outis-e2e-bot-')) },
+    env: { ...process.env, XDG_DATA_HOME: mkdtempSync(join(tmpdir(), 'kage-e2e-bot-')) },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   await new Promise<void>((done, fail) => {

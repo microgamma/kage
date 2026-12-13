@@ -1,0 +1,38 @@
+[package]
+name = "kage-peer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Kage peer: wallet-delegated device, direct when it can be, mailbox when it cannot"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+futures.workspace = true
+libp2p.workspace = true
+kage-core.workspace = true
+serde.workspace = true
+x25519-dalek.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+web-time = "1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio.workspace = true
+
+# In a browser: channels and select! from Tokio, timers and tasks from the page.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+libp2p = { workspace = true, features = ["webrtc-websys"] }
+tokio = { version = "1", default-features = false, features = ["sync", "macros"] }
+wasmtimer = "0.4"
+wasm-bindgen-futures = "0.4"
+
+[dev-dependencies]
+alloy-signer.workspace = true
+alloy-signer-local.workspace = true
+kage-relay = { path = "../kage-relay" }
+tempfile.workspace = true
+kage-chain = { path = "../kage-chain" }
+alloy = { workspace = true, features = ["node-bindings"] }

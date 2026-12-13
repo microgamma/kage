@@ -1,6 +1,6 @@
-# Outis
+# Kage
 
-*Οὖτις, "Nobody": the name Odysseus gave the Cyclops so he could not be traced.*
+*影, "shadow": you can't name it, you can't trace it, it is only there while you are.*
 
 A peer-to-peer messenger where your identity is a wallet you already hold, your
 devices talk to each other directly whenever they can, and the servers that fill
@@ -15,7 +15,7 @@ the gaps only ever see sealed envelopes.
 End-to-end encryption is solved. What is not: you have to be reachable while
 your laptop is shut, and whoever holds that queue learns who talks to whom and
 when. Signal centralises for that reason, Matrix homeservers see the social
-graph, Briar only works when both sides are online. Outis takes the
+graph, Briar only works when both sides are online. Kage takes the
 store-and-forward problem head on and keeps the server's job as small as it can
 be: hold ciphertext for a device that is offline, then delete it.
 
@@ -74,14 +74,14 @@ not when, not how many per person.
 ## Try it
 
 Every [release](https://github.com/microgamma/outis/releases) carries
-`outis` (the TUI), `outis-relay` and `outis-peer` for Linux x64, Linux arm64
+`kage` (the TUI), `kage-relay` and `kage-peer` for Linux x64, Linux arm64
 and macOS arm64, each a single binary. To build from source you need Rust
 1.96+.
 
 ```sh
 scripts/fetch-opentui.sh          # the TUI's native renderer (prebuilt, from the OpenTUI release)
-cargo run -p outis-relay          # a relay on :4001 (TCP, QUIC), :4002 (WebSocket), :4003 (WebRTC, for browsers)
-cargo run -p outis-tui -- --relay /ip4/127.0.0.1/tcp/4002/ws
+cargo run -p kage-relay          # a relay on :4001 (TCP, QUIC), :4002 (WebSocket), :4003 (WebRTC, for browsers)
+cargo run -p kage-tui -- --relay /ip4/127.0.0.1/tcp/4002/ws
 ```
 
 Without `--relay` the TUI connects to the public relay.
@@ -91,7 +91,7 @@ message to sign, you sign it with any EIP-191 wallet (MetaMask, a hardware
 wallet, `cast wallet sign`), and paste the signature back. Start a second
 profile with `--profile <name>` to talk to yourself.
 
-`outis-peer` is the same engine as a line-mode CLI (`delegate`, `whoami`,
+`kage-peer` is the same engine as a line-mode CLI (`delegate`, `whoami`,
 `run`), handy for scripting.
 
 ### In the browser
@@ -116,28 +116,28 @@ address the relay prints (plain `ws` is fine on an http page):
 `http://localhost:4200/?relay=/ip4/127.0.0.1/tcp/4002/ws/p2p/…`.
 `?profile=<name>` keeps a second identity in the same browser. `npm test` runs
 the unit tests; `npm run e2e` runs two browsers and a Rust peer against a real
-relay (build them first with `cargo build -p outis-relay -p outis-bot`).
+relay (build them first with `cargo build -p kage-relay -p kage-bot`).
 
 ### A local network with someone to talk to
 
 For contributors using stack-up and Docker, `/up` starts a relay behind
 Traefik at
-`relay.<worktree>.outis.localhost:8104`, a second relay federated with it at
-`relay2.<worktree>.outis.localhost:8104`, and **Bob**, an echo bot at
+`relay.<worktree>.kage.localhost:8104`, a second relay federated with it at
+`relay2.<worktree>.kage.localhost:8104`, and **Bob**, an echo bot at
 `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`, on a local chain (Anvil, at
-`chain.<worktree>.outis.localhost:8104`) with the contract deployed and both
+`chain.<worktree>.kage.localhost:8104`) with the contract deployed and both
 relays charging 0.001 per message. Put credit with the first relay before you
 leave mail for someone offline:
 
 ```sh
-cast send --rpc-url http://chain.<worktree>.outis.localhost:8104 \
+cast send --rpc-url http://chain.<worktree>.kage.localhost:8104 \
   0x5FbDB2315678afecb367f032d93F642f64180aa3 'deposit(address)' \
   0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f --value 0.1ether --private-key <your key>
 ```
 
 Point the TUI at it with
-`--relay /dns4/relay.<worktree>.outis.localhost/tcp/8104/ws` (repeatable), or
-`OUTIS_RELAY` with a comma-separated list. Without either it uses the public
+`--relay /dns4/relay.<worktree>.kage.localhost/tcp/8104/ws` (repeatable), or
+`KAGE_RELAY` with a comma-separated list. Without either it uses the public
 relay.
 
 ## Releases
@@ -155,15 +155,15 @@ not release. `scripts/next-version.sh` shows what the next release would be.
 
 | Crate | What it is |
 | --- | --- |
-| `outis-core` | Keys, wallet delegations, inbox records, sealing, signed letters, wire types |
-| `outis-relay` | Relay, AutoNAT, inbox directory and file-backed mailboxes — library + binary |
-| `outis-peer` | The peer engine as a library (`spawn` → `Handle`: `send`, `mark_read`, events) + a CLI |
-| `outis-tui` | Terminal client on [OpenTUI](https://opentui.com), embedding the engine |
-| `outis-bot` | Dev echo bot; signs its own delegation, which a real client never does |
-| `outis-chain` | The Sonic contract over RPC: relay registry, credit, charges |
+| `kage-core` | Keys, wallet delegations, inbox records, sealing, signed letters, wire types |
+| `kage-relay` | Relay, AutoNAT, inbox directory and file-backed mailboxes — library + binary |
+| `kage-peer` | The peer engine as a library (`spawn` → `Handle`: `send`, `mark_read`, events) + a CLI |
+| `kage-tui` | Terminal client on [OpenTUI](https://opentui.com), embedding the engine |
+| `kage-bot` | Dev echo bot; signs its own delegation, which a real client never does |
+| `kage-chain` | The Sonic contract over RPC: relay registry, credit, charges |
 | `contracts/` | The contract itself (Solidity, Foundry) |
-| `outis-web` | The engine for web pages, through wasm-bindgen |
-| `web/` | The PWA (`@microphi/flux`, `@microphi/store`), on `outis-web` |
+| `kage-web` | The engine for web pages, through wasm-bindgen |
+| `web/` | The PWA (`@microphi/flux`, `@microphi/store`), on `kage-web` |
 
 `cargo test --workspace` runs unit tests and in-process end-to-end tests: real
 relays and peers over loopback, covering direct delivery, offline → mailbox →

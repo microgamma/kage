@@ -1,4 +1,4 @@
-/** Engine events as `outis-web` hands them over: Unix seconds, strings for ids. */
+/** Engine events as `kage-web` hands them over: Unix seconds, strings for ids. */
 export type Via = 'direct' | 'mailbox';
 
 export type EngineEvent =

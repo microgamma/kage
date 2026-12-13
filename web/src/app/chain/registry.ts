@@ -7,8 +7,8 @@ import { base58 } from './base58';
 const PAGE = 100n;
 const MOST_RELAYS = 3;
 
-/** The parts of the Outis contract the web app reads. */
-export const OUTIS_ABI = [
+/** The parts of the Kage contract the web app reads. */
+export const KAGE_ABI = [
   {
     type: 'function',
     name: 'relayCount',
@@ -74,12 +74,12 @@ export class Registry {
 
   private async read(): Promise<Listed[]> {
     const address = environment.contract;
-    const count = await this.client.readContract({ address, abi: OUTIS_ABI, functionName: 'relayCount' });
+    const count = await this.client.readContract({ address, abi: KAGE_ABI, functionName: 'relayCount' });
     const listed: Listed[] = [];
     for (let offset = 0n; offset < count; offset += PAGE) {
       const [, rs] = await this.client.readContract({
         address,
-        abi: OUTIS_ABI,
+        abi: KAGE_ABI,
         functionName: 'page',
         args: [offset, PAGE],
       });
