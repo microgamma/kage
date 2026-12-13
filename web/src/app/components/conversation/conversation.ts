@@ -60,7 +60,7 @@ interface Line {
         <div fx-else class="welcome">
           <p>No conversations yet.</p>
           <p>
-            <button type="button" class="link" (click)="newConversation()"><span class="o-key">ctrl+n</span></button
+            <button type="button" class="link" (click)="newConversation()"><span class="o-key">alt+n</span></button
             >&nbsp; start one with a wallet address
           </p>
           <p>
@@ -86,7 +86,7 @@ interface Line {
           #composer
           rows="1"
           [disabled]="!open$"
-          [placeholder]="open$ ? 'message ' + (open$.contact | name) : 'ctrl+n to start a conversation'"
+          [placeholder]="open$ ? 'message ' + (open$.contact | name) : 'alt+n to start a conversation'"
           [value]="draft"
           (input)="draft = $event.target.value"
           (keydown)="onKey($event)"

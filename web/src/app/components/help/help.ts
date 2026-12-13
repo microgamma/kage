@@ -5,7 +5,7 @@ import { AppStore } from '../../store/app.store';
 const KEYS: [string, string][] = [
   ['enter', 'send the message'],
   ['alt+↑↓', 'previous / next conversation (alt+k/j too)'],
-  ['ctrl+n alt+n', 'new conversation: address, then a nickname'],
+  ['alt+n', 'new conversation: address, then a nickname'],
   ['ctrl+r', 'rename the open conversation'],
   ['alt+i', 'show times and per-device delivery'],
   ['ctrl+y', 'copy your own address'],
